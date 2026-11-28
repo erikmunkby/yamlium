@@ -122,7 +122,6 @@ def _preserve_metadata(old_value: Node | None, new_value: Node) -> Node:
     return new_value
 
 
-
 class StrManipulator:
     """This class allows string manipulation."""
 
@@ -600,7 +599,9 @@ class Sequence(list, Node):
             else:
                 prefix = _indent(i) + "- "
                 if isinstance(x, Scalar):
-                    items.append(f"{prefix}{anchor_str}{x._to_yaml(i + 1, foot_indent=i)}")
+                    items.append(
+                        f"{prefix}{anchor_str}{x._to_yaml(i + 1, foot_indent=i)}"
+                    )
                 elif isinstance(x, Sequence) and not x._is_inline:
                     nested = x._to_yaml(i + 1)
                     if x.anchor:
