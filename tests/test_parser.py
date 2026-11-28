@@ -172,7 +172,8 @@ derived2:
 
 def test_flow_style():
     """Test flow style (inline) collections"""
-    comp("""
+    comp(
+        """
 flow_map: { a: 1, b: 2, c: 3 }
 flow_seq: [1, 2, 3, 4]
 mixed: { a: [1, 2], b: { x: 1, y: 2 } }
@@ -187,12 +188,13 @@ pretty: {
   }
 }
 """,
-         expected_result="""
+        expected_result="""
 flow_map: { a: 1, b: 2, c: 3 }
 flow_seq: [1, 2, 3, 4]
 mixed: { a: [1, 2], b: { x: 1, y: 2 } }
 pretty: { "a": [1, 2], "b": { "x": 1, y: 2 } }
-""")
+""",
+    )
 
 
 def test_empty_structures():
@@ -1194,13 +1196,16 @@ items:
 
 def test_anchor_on_sequence_item_mapping_values():
     """Test that anchored sequence item mapping resolves correctly."""
-    input_yaml = """
+    input_yaml = (
+        """
 items:
   - &my_anchor
     key: value
     other: data
   - *my_anchor
-""".strip() + "\n"
+""".strip()
+        + "\n"
+    )
     result = parse(input_yaml)
     assert result["items"][0].to_dict() == {"key": "value", "other": "data"}
     assert result["items"][1].to_dict() == {"key": "value", "other": "data"}

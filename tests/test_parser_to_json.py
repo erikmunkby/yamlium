@@ -351,11 +351,8 @@ flow: { "key": "value", '"key2"': value2 }
         {
             "key": "value",
             "key2": "value2",
-            "flow": {
-                "key": "value",
-                "\"key2\"": "value2"
-            }
-        }
+            "flow": {"key": "value", '"key2"': "value2"},
+        },
     )
 
 
