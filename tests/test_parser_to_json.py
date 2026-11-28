@@ -167,6 +167,15 @@ mixed: { a: [1, 2], b: { x: 1, y: 2 } }
     )
 
 
+def test_flow_closed_on_last_line():
+    """Unquoted last value, then the closing bracket alone on the final line"""
+    from yamlium import parse
+
+    # No trailing newline: the bracket must be the end of the input.
+    assert parse('{\n  "a": "x",\n  "b": 1\n}').to_dict() == {"a": "x", "b": 1}
+    assert parse("[\n  true\n]").to_dict() == [True]
+
+
 def test_empty_structures():
     """Test empty mappings and sequences"""
     _comp(
