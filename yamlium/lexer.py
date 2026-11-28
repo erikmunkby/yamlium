@@ -191,7 +191,7 @@ class Lexer:
                     inner -= 1
                     if inner < 0:
                         stop = True
-                if not stop and (t.t == T.EOF or self.position >= self.input_length):
+                if t.t == T.EOF:
                     flow_type = "mapping" if mapping else "sequence"
                     self._raise_error(f"Inline {flow_type} not closed.", pos=s.position)
         return tokens
