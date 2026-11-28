@@ -16,6 +16,7 @@ from .nodes import (
     Node,
     Scalar,
     Sequence,
+    _unfold_plain,
     _unquote,
 )
 
@@ -146,13 +147,15 @@ class Parser:
         # Quoted text ends at its closing quote, so trailing spaces are content.
         val = t.value.rstrip() if t.t == T.SCALAR and not t.quote_char else t.value
         indented = in_mapping and t.line > self._current_line and t.t == T.SCALAR
+        if t.quote_char:
+            value = _unquote(val, t.quote_char)
+        else:
+            value = _parse_scalar_type(_unfold_plain(val) if t.t == T.SCALAR else val)
         return self._process_node(
             Scalar(
                 _type=t.t,  # type: ignore
                 _line=t.line,
-                _value=_unquote(val, t.quote_char)
-                if t.quote_char
-                else _parse_scalar_type(val),
+                _value=value,
                 _is_indented=indented,
                 _original_value=val,
                 _quote_char=t.quote_char,
