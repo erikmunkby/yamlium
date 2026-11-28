@@ -49,6 +49,7 @@ _DOUBLE_QUOTED_RE = re.compile(
     r"\\(x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}|\n(?:[ \t]*\n)*[ \t]*|.)|"
     + _FOLD
 )
+_PLAIN_RE = re.compile(_FOLD)
 
 
 def _fold(empty_lines: str) -> str:
@@ -81,6 +82,13 @@ def _unquote(raw: str, quote_char: str) -> str:
     if "\\" not in raw and "\n" not in raw:
         return raw
     return _DOUBLE_QUOTED_RE.sub(_unescape, raw)
+
+
+def _unfold_plain(raw: str) -> str:
+    """Interpret the source text of a plain scalar as the string it denotes."""
+    if "\n" not in raw:
+        return raw
+    return _PLAIN_RE.sub(lambda m: _fold(m.group(1)), raw)
 
 
 def _render_quoted(value: Any, raw: str, quote_char: str) -> str:
@@ -780,6 +788,11 @@ class Scalar(Node):
                 val = _render_quoted(
                     self._value, self._original_value, self._quote_char
                 )
+            elif "\n" in self._original_value and self._value == _unfold_plain(
+                self._original_value
+            ):
+                # Reuse the source lines while a multi-line value is unchanged.
+                val = self._original_value
             else:
                 val = str(self._value)
         else:

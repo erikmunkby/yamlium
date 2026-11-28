@@ -153,6 +153,26 @@ folded: >
 """)
 
 
+def test_multiline_plain_scalar():
+    """Line breaks fold to spaces and empty lines to newlines; output keeps the lines"""
+    s = """
+folded: hello
+  world
+paragraphs: hello
+
+  world
+items:
+  - one
+    two
+"""
+    comp(s)
+    assert parse(s).to_dict() == {
+        "folded": "hello world",
+        "paragraphs": "hello\nworld",
+        "items": ["one two"],
+    }
+
+
 def test_nested_anchors_and_aliases():
     """Test complex anchor and alias usage"""
     comp("""
