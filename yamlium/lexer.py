@@ -199,8 +199,6 @@ class Lexer:
     def _parse_scalar(self, extra_stop_chars: set = set()) -> list[Token]:
         s = self._snapshot
 
-        # We might not be dealing with a scalar, but rather key, anchor, alias, comment etc.
-        stop_characters = {"&"}.union(extra_stop_chars)
         while self.position < self.input_length:
             char = self.c
             if char == "\n":
@@ -220,7 +218,7 @@ class Lexer:
                     value=value,
                     s=s,
                 )
-            if char == "#" and self.c_future == " " or char in stop_characters:
+            if char == "#" and self.c_future == " " or char in extra_stop_chars:
                 return self._build_token(
                     t=T.SCALAR,
                     value=self.input[s.position : self.position],

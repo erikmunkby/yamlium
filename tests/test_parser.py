@@ -107,14 +107,6 @@ what: *my_anchor #   Applied with simple alias
 """)
 
 
-def test_anchor_missing_key():
-    with pytest.raises(expected_exception=ParsingError) as e:
-        comp("""
-hey: asdf &faulty_anchor
-""")
-    assert "Found unexpected token ANCHOR" in str(e)
-
-
 def test_alias_missing_anchor():
     with pytest.raises(expected_exception=ParsingError) as e:
         comp(

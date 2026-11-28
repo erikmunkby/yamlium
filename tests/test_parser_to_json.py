@@ -254,6 +254,26 @@ unicode: "你好世界"
     )
 
 
+def test_ampersand_inside_plain_scalar():
+    """`&` starts an anchor only at the start of a node"""
+    _comp(
+        """
+url: https://hej.com?a=1&b=2
+a&b: c
+spaced: a & b
+trailing: asdf &not_an_anchor
+flow: [a&b, c]
+""",
+        {
+            "url": "https://hej.com?a=1&b=2",
+            "a&b": "c",
+            "spaced": "a & b",
+            "trailing": "asdf &not_an_anchor",
+            "flow": ["a&b", "c"],
+        },
+    )
+
+
 def test_anchor_alias():
     """Test anchor and alias functionality"""
     _comp(
