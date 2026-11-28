@@ -283,6 +283,26 @@ flow: [a&b, c]
     )
 
 
+def test_hash_inside_plain_scalar():
+    """`#` starts a comment only after a space"""
+    _comp(
+        """
+url: https://hej.com/#frag
+glued: a# b
+comment: a #b
+a#b: c # d
+flow: [a#b, c] # d
+""",
+        {
+            "url": "https://hej.com/#frag",
+            "glued": "a# b",
+            "comment": "a",
+            "a#b": "c",
+            "flow": ["a#b", "c"],
+        },
+    )
+
+
 def test_anchor_alias():
     """Test anchor and alias functionality"""
     _comp(

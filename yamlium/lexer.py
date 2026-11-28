@@ -218,7 +218,9 @@ class Lexer:
                     value=value,
                     s=s,
                 )
-            if char == "#" and self.c_future == " " or char in extra_stop_chars:
+            # A comment starts at a `#` that follows a space.
+            is_comment = char == "#" and self.input[self.position - 1] == " "
+            if is_comment or char in extra_stop_chars:
                 return self._build_token(
                     t=T.SCALAR,
                     value=self.input[s.position : self.position],
