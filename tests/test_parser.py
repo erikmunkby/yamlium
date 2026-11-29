@@ -194,6 +194,25 @@ nothing: |-
     }
 
 
+def test_comment_after_multiline_scalar():
+    """A comment after the last line of a multi-line value is its line comment"""
+    s = """
+plain: hello
+  world # plain
+quoted: "hello
+  world" # quoted
+last: hello
+  world # last
+"""
+    comp(s)
+    m = parse(s)
+    assert [m[k].comments.line for k in ("plain", "quoted", "last")] == [
+        "# plain",
+        "# quoted",
+        "# last",
+    ]
+
+
 def test_nested_anchors_and_aliases():
     """Test complex anchor and alias usage"""
     comp("""

@@ -45,6 +45,13 @@ def _parse_scalar_type(value: str) -> str | int | bool | float | None:
             return value
 
 
+def _end_line(n: Node) -> int:
+    """The line a node ends on: plain and quoted scalars can span several."""
+    if isinstance(n, Scalar) and n._type == T.SCALAR:
+        return n._line + n._original_value.count("\n")
+    return n._line
+
+
 class Parser:
     lexer: Lexer
     root: Sequence
@@ -216,9 +223,9 @@ class Parser:
     def _handle_comment(self) -> None:
         token = self._take_token
 
-        # Inline: same line as current node
+        # Inline: same line as the end of the current node
         n = self._last_node
-        if n is not None and n._line == token.line:
+        if n is not None and _end_line(n) == token.line:
             n.comments.line = token.value
             return
 
