@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.2](https://github.com/erikmunkby/yamlium/compare/v0.3.1...v0.3.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* allow & inside plain scalars ([ca13f89](https://github.com/erikmunkby/yamlium/commit/ca13f8907e1fe9306f97f8b3c0cc18515407720f))
+* close flow collections on their own last line ([35c7a67](https://github.com/erikmunkby/yamlium/commit/35c7a67b2caddd268930031b8bdfe655c2ac3153))
+* fold line breaks in multi-line plain scalars ([7e45787](https://github.com/erikmunkby/yamlium/commit/7e45787581815b55f7ef02f3c667efb6d7b25286))
+* keep block scalars as strings ([a18a3f3](https://github.com/erikmunkby/yamlium/commit/a18a3f3717b00a9797734c98d1284697b77870a2))
+* keep comments after multi-line values on their line ([3ee31ed](https://github.com/erikmunkby/yamlium/commit/3ee31ed029c9b881ebc0912b61512c829e01f94d))
+* start comments only at a # after a space ([fdea311](https://github.com/erikmunkby/yamlium/commit/fdea3112975741d36bb0a825d0016270ae1bf96d))
+
 ## [0.3.1](https://github.com/erikmunkby/yamlium/compare/v0.3.0...v0.3.1) (2026-10-22)
 
 
