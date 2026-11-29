@@ -173,6 +173,27 @@ items:
     }
 
 
+def test_block_scalar_is_always_string():
+    """Block scalar content is never read as a number, bool or null"""
+    s = """
+number: |
+  12
+decimal: >-
+  1.5
+flag: |-
+  true
+nothing: |-
+  null
+"""
+    comp(s)
+    assert parse(s).to_dict() == {
+        "number": "12\n",
+        "decimal": "1.5",
+        "flag": "true",
+        "nothing": "null",
+    }
+
+
 def test_nested_anchors_and_aliases():
     """Test complex anchor and alias usage"""
     comp("""

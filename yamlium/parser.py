@@ -147,10 +147,13 @@ class Parser:
         # Quoted text ends at its closing quote, so trailing spaces are content.
         val = t.value.rstrip() if t.t == T.SCALAR and not t.quote_char else t.value
         indented = in_mapping and t.line > self._current_line and t.t == T.SCALAR
+        value: str | int | bool | float | None
         if t.quote_char:
             value = _unquote(val, t.quote_char)
-        else:
-            value = _parse_scalar_type(_unfold_plain(val) if t.t == T.SCALAR else val)
+        elif t.t == T.SCALAR:
+            value = _parse_scalar_type(_unfold_plain(val))
+        else:  # Block scalars (| and >) are always strings.
+            value = val
         return self._process_node(
             Scalar(
                 _type=t.t,  # type: ignore
