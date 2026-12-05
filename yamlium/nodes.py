@@ -91,6 +91,27 @@ def _unfold_plain(raw: str) -> str:
     return _PLAIN_RE.sub(lambda m: _fold(m.group(1)), raw)
 
 
+def _fold_block(text: str) -> str:
+    """Interpret the lines of a folded (>) block scalar as the string they denote."""
+    body = text.rstrip("\n")
+    parts: list[str] = []
+    previous, empty = "", 0
+    for line in body.split("\n"):
+        if not line:
+            empty += 1
+            continue
+        if not previous:
+            parts.append("\n" * empty)
+        elif previous[0] in " \t" or line[0] in " \t":
+            # Line breaks around more-indented lines are not folded.
+            parts.append("\n" * (empty + 1))
+        else:
+            parts.append("\n" * empty or " ")
+        parts.append(line)
+        previous, empty = line, 0
+    return "".join(parts) + text[len(body) :]
+
+
 def _render_quoted(value: Any, raw: str, quote_char: str) -> str:
     """Write a quoted value, reusing the source text while the value is unchanged."""
     if value == _unquote(raw, quote_char):
@@ -769,15 +790,11 @@ class Scalar(Node):
             return self._value
         if self._type == T.MULTILINE_PIPE:
             return self._value
-        # Otherwise we have an arrow multiline, i.e. folding newlines to spaces.
-        # Preserve trailing newline if present (from chomping), only fold internal newlines.
-        val = self._value
-        if isinstance(val, str):
-            trailing_newline = val.endswith("\n")
-            val = val.rstrip("\n").replace("\n", " ")
-            if trailing_newline:
-                val += "\n"
-        return val
+        # Otherwise we have an arrow multiline, i.e. a folded block scalar.
+        # Trailing newlines (from chomping) are kept as they are.
+        if isinstance(self._value, str):
+            return _fold_block(self._value)
+        return self._value
 
     def _to_yaml(self, i: int = 0, foot_indent: int | None = None) -> str:
         if self._type == T.SCALAR:
