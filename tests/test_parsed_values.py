@@ -76,3 +76,27 @@ def test_modified_quoted_values_are_escaped():
     out = m.to_yaml()
     assert out == 'a: "say \\"bye\\""\nb: \'that\'\'s\'\nc: "1\\n2"\n'
     assert yaml.safe_load(out) == {"a": 'say "bye"', "b": "that's", "c": "1\n2"}
+
+
+@pytest.mark.parametrize(
+    "s",
+    [
+        # An empty line between paragraphs is a newline
+        "k: >\n  para one\n  continues\n\n  para two\n",
+        "k: >-\n  one\n\n\n  two\n",
+        "k: >\n\n  leading empty line\n",
+        # Line breaks around more-indented lines are kept
+        "k: >\n  a\n   b\n  c\n",
+        "k: >\n  a\n\n   b\n\n  c\n",
+        "k: >\n  a\n   b\n   c\n  d\n  e\n",
+        "k: >\n \t Mark\n  home\n",
+        # Kept trailing newlines
+        "k: >+\n  a\n\n\n",
+        # Nested, followed by another key
+        "a:\n  k: >\n    one\n\n    two\nb: 1\n",
+        # Plain folding is unchanged
+        "k: >\n  one\n  two\n",
+    ],
+)
+def test_folded_block_scalars_match_pyyaml(s: str):
+    assert parse(s).to_dict() == yaml.safe_load(s)
