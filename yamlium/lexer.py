@@ -259,6 +259,17 @@ class Lexer:
             *token_stack,
         ]
 
+    def _block_scalar_parent_indent(self) -> int:
+        """Indentation that the lines of a block scalar must exceed."""
+        for t in reversed(self.tokens):
+            if t.t == T.DASH:
+                # The item's own indent starts after the dash, but its lines only
+                # need to be deeper than the dash. Dash tokens start one past it.
+                return t.column - 1
+            if t.t not in {T.INDENT, T.DEDENT, T.ANCHOR}:
+                break
+        return self.indent_stack[-1]
+
     def _parse_multiline_scalar(self) -> list[Token]:
         s = self._snapshot
         multiline_type = T.MULTILINE_PIPE if self.c == "|" else T.MULTILINE_ARROW
@@ -276,6 +287,7 @@ class Lexer:
         post_multiline_newlines = 0
         indent = 0
         multiline_indentation_level = None
+        parent_indent = self._block_scalar_parent_indent()
         while self.position < self.input_length:
             if self.c == "\n":
                 # This might be a post multiline newline, e.g.
@@ -292,7 +304,7 @@ class Lexer:
                         continue
                     else:
                         break
-                if indent == -1 or indent <= self.indent_stack[-1]:
+                if indent == -1 or indent <= parent_indent:
                     break
                 # Once we found the first multiline indentation level, register it
                 if not multiline_indentation_level:
