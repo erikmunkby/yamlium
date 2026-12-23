@@ -582,6 +582,27 @@ key1:
 """)
 
 
+@pytest.mark.parametrize(
+    "s, expected",
+    [
+        ("- |\n  a\n  b\n- 1\n", ["a\nb\n", 1]),
+        ("k:\n  - >-\n    a\n    b\n  - 1\nz: 1\n", {"k": ["a b", 1], "z": 1}),
+        ("- - |\n    a\n  - b\n- c\n", [["a\n", "b"], "c"]),
+        ("- &x |\n  a\n- *x\n", ["a\n", "a\n"]),
+        # Text that looks like other YAML stays text
+        ("- |\n  # h\n  k: v\n  - x\n- y\n", ["# h\nk: v\n- x\n", "y"]),
+    ],
+)
+def test_block_scalar_as_sequence_item(s: str, expected):
+    """The lines of a block scalar only need to be deeper than the item's dash."""
+    comp(s)
+    assert parse(s).to_dict() == expected
+
+
+def test_block_scalar_as_sequence_item_shallower_than_marker():
+    assert parse("-   |\n  a\n- 1\n").to_dict() == ["a\n", 1]
+
+
 def test_multiline_folded_with_indentation():
     """Test folded scalar (>) with indented content."""
     comp("""
